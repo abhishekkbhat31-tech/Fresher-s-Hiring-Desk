@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fresher hiring desk</title>
+<meta name="claude:search" content="Recruiter-style career desk for B.Com freshers. Swipe through the Big Four, Big Three consulting firms and global banks in India. Each firm shows its own required skills as a tickable checklist, interview questions and a readiness score.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* layout: navy hero with KPIs, tab switch, swipe rail of firm cards, detail panel for the selected firm */
+:root{--bg:#f3f5fb;--card:#ffffff;--fg:#131a35;--mut:#5a6283;--line:#dde2f0;--ac:#3446d8;--soft:#eaedfb;--good:#0f7a5a;--warn:#9a5b00;--hero1:#141b48;--hero2:#23307a;--heroFg:#f6f7ff;--heroMut:#c3c9f2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0f20;--card:#161a33;--fg:#eceefb;--mut:#a7adcf;--line:#2a3058;--ac:#9aa3ff;--soft:#222852;--good:#4fd3a8;--warn:#f0b35a;--hero1:#0f1436;--hero2:#1d2668;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c0f20;--card:#161a33;--fg:#eceefb;--mut:#a7adcf;--line:#2a3058;--ac:#9aa3ff;--soft:#222852;--good:#4fd3a8;--warn:#f0b35a;--hero1:#0f1436;--hero2:#1d2668;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1080px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,.disp{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,6vw,44px);letter-spacing:-.01em} h2{font-size:21px;margin:28px 0 12px} h3{font-size:16px;margin-bottom:6px}
+.mut{color:var(--mut)}.small{font-size:12.5px}
+header{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:var(--heroFg);padding-block:34px 30px}
+header p{color:var(--heroMut);max-width:62ch;margin:12px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:22px}
+.kpi{background:#ffffff14;border:1px solid #ffffff26;border-radius:12px;padding:12px 14px}.kpi .disp{font-size:28px;font-variant-numeric:tabular-nums}.kpi span{color:var(--heroMut);font-size:12px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:9;border-bottom:1px solid var(--line);padding-block:10px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+button{font:600 13px Inter,system-ui,sans-serif;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;white-space:nowrap;transition:background .2s,border-color .2s}
+button:hover{border-color:var(--ac)}
+button[aria-pressed="true"]{background:var(--ac);border-color:var(--ac);color:#fff}
+button.ghost{border-radius:10px;padding:8px 12px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.swipe{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px;flex-wrap:wrap}
+.swipe .ctl{display:flex;gap:8px;align-items:center}
+#ctr{font-variant-numeric:tabular-nums;min-width:52px;text-align:center}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab;-webkit-overflow-scrolling:touch}
+.rail::-webkit-scrollbar{display:none}
+.rail.drag{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.slide{flex:0 0 min(82%,320px);scroll-snap-align:start;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:transform .3s ease,border-color .3s,box-shadow .3s}
+.slide:hover{transform:translateY(-3px)}
+.slide.on{border-color:var(--ac);box-shadow:0 14px 34px -16px var(--ac)}
+.slide p{margin:0}
+.mono{width:54px;height:54px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;font:700 16px "Space Grotesk",system-ui,sans-serif;letter-spacing:.04em;flex:none;box-shadow:inset 0 -3px 0 #0003}
+.mono.xl{width:72px;height:72px;font-size:21px;border-radius:18px}
+.track{height:8px;background:var(--soft);border-radius:8px;margin-top:10px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,var(--ac),var(--good));border-radius:8px;transition:width .4s ease}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.detail{padding:22px;margin-top:6px}
+.dhead{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.dhead p{margin:4px 0 0}
+.prog{display:flex;align-items:center;gap:12px;margin:18px 0 4px;flex-wrap:wrap}
+.prog .track{flex:1;min-width:160px;margin:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:14px}
+.cat{background:var(--soft);border-radius:12px;padding:14px;min-width:0}
+.cat h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+label.chk{display:flex;gap:10px;align-items:flex-start;margin:9px 0;cursor:pointer;font-size:14px}
+input[type=checkbox]{accent-color:var(--ac);width:17px;height:17px;flex:none;margin-top:3px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:12px 14px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0}
+a{color:var(--ac);font-weight:600}
+.hr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+ol.steps{padding-left:20px;margin:8px 0}ol.steps li{margin:6px 0}
+.good{color:var(--good)}.warn{color:var(--warn)}
+footer{padding-block:26px;color:var(--mut);font-size:13px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<header><div class="wrap">
+<h1>Fresher hiring desk</h1>
+<p>Swipe through the firms a recruiter shortlists from. Each firm shows the skills it asks for, with interview questions, so you can prepare for the one in front of you.</p>
+<div class="kpis">
+<div class="kpi"><div class="disp" id="kfirms">0</div><span>Firms covered</span></div>
+<div class="kpi"><div class="disp" id="kskills">0</div><span>Skills mapped</span></div>
+<div class="kpi"><div class="disp" id="kdone">0</div><span>Skills you ticked</span></div>
+<div class="kpi"><div class="disp" id="kready">0%</div><span>Overall readiness</span></div>
+</div></div></header>
+
+<nav><div class="wrap"><div class="tabs" id="tabs" role="tablist"></div></div></nav>
+
+<main class="wrap">
+<div class="swipe">
+<div><h2 style="margin:0">Firms</h2><p class="mut small" style="margin:4px 0 0">Swipe, drag, or use the arrow keys. Tap a firm to see its skills below.</p></div>
+<div class="ctl"><button class="ghost" id="prev" aria-label="Previous firm">&larr;</button><span id="ctr" class="small mut" aria-live="polite"></span><button class="ghost" id="next" aria-label="Next firm">&rarr;</button></div>
+</div>
+<div class="rail" id="rail" tabindex="0" role="region" aria-label="Firms carousel"></div>
+
+<div id="detail"></div>
+
+<h2>How a recruiter screens you</h2>
+<div class="hr">
+<div class="card"><h3>Resume, 10 seconds</h3><ol class="steps"><li>One page, no spelling errors</li><li>Degree, year and marks easy to find</li><li>Certifications written exactly (CA Foundation, not CA)</li><li>Tally, GST and Excel shown with a result</li></ol></div>
+<div class="card"><h3>Interview verdict</h3><p><b class="good">Select:</b> clear basics, honest when unsure, structured answers, real interest in the role.</p><p><b class="warn">Hold:</b> good attitude but weak basics or vague examples.</p><p><b class="warn">Reject:</b> bluffing, memorised speeches, no knowledge of the firm.</p></div>
+<div class="card"><h3>Resume lines that hold up</h3><p>"Cleared CA Foundation (ICAI)."</p><p>"Completed GST and Tally course; reconciled [number] vouchers in a practice set."</p><p class="mut small">Fill brackets only with true details. Interviewers will ask about them.</p></div>
+</div>
+
+<h2>90-day plan</h2>
+<div class="hr">
+<div class="card"><h3>Days 1 to 30: basics</h3><label class="chk"><input type="checkbox" data-p="p0">Revise accounting, GST and banking terms</label><label class="chk"><input type="checkbox" data-p="p1">Excel practice 30 minutes daily</label><label class="chk"><input type="checkbox" data-p="p2">Write a one-page resume</label></div>
+<div class="card"><h3>Days 31 to 60: proof</h3><label class="chk"><input type="checkbox" data-p="p3">Build one Excel or Tally project you can show</label><label class="chk"><input type="checkbox" data-p="p4">Aptitude tests three times a week</label><label class="chk"><input type="checkbox" data-p="p5">Ask alumni for referrals</label></div>
+<div class="card"><h3>Days 61 to 90: apply</h3><label class="chk"><input type="checkbox" data-p="p6">Apply to 10 roles a week on official sites</label><label class="chk"><input type="checkbox" data-p="p7">Two mock interviews a week</label><label class="chk"><input type="checkbox" data-p="p8">Track each application and follow up</label></div>
+</div>
+</main>
+
+<footer class="wrap">Skill lists and sample questions are a preparation guide written from a recruiter's point of view. They are not official criteria of any firm. Eligibility and rounds vary by role, office and year, so check the official careers page before you apply.</footer>
+
+<script>
+const C={four:"Big Four",three:"Big Three",banks:"Global banks in India"};
+const BANK=(extra)=>({Technical:["KYC and AML basics","Banking products: accounts, loans, cards, payments","Excel for MIS and reconciliation",extra],Behavioural:["Client handling and empathy","Accuracy and attention to detail","Calm under sales or service targets"],Digital:["Digital banking and payment apps","SQL or basic data reading"]});
+const BQ=(n,extra)=>[["Why "+n+"?","Name one thing you know about this bank's India operations and how your study connects."],["What is KYC and why does it matter?","Verifying a customer's identity and address to prevent fraud and money laundering."],["A client says a transfer failed but money was deducted. What do you do?","Apologise, check the transaction log, raise a ticket, give a realistic timeline and follow up."],["Explain "+extra.toLowerCase()+" in simple words.","Give a short definition, a real example, and why it matters for the role."]];
+const F=[
+{id:"deloitte",g:"four",n:"Deloitte",m:"DT",c:"#0F6E56",t:"Audit, tax, consulting, risk and financial advisory",u:"https://www.deloitte.com/in/en/careers.html",sk:{Technical:["Audit and assurance (SA, Ind AS basics)","GST and direct tax","Excel: lookups, pivots, reconciliations","Financial statement analysis"],Behavioural:["Client communication","Teamwork under deadlines","Ethics and independence"],Digital:["Power BI or Alteryx basics","Tally or ERP exposure"]},qs:[["Walk me through the stages of an audit.","Planning, risk assessment, understanding internal controls, substantive testing, then reporting."],["How is input tax credit claimed under GST?","A valid invoice, goods or services received, the supplier has filed GSTR-1, and the buyer files GSTR-3B."],["A junior made an error in your working paper. What do you do?","Correct it, explain the impact, coach the junior, and make sure the fix is reviewed."]]},
+{id:"pwc",g:"four",n:"PwC",m:"PwC",c:"#B93A00",t:"Assurance, tax, deals and consulting",u:"https://www.pwc.in/careers.html",sk:{Technical:["Assurance and audit methodology","Direct and indirect tax","Deals: due diligence basics","Accounting standards (Ind AS)"],Behavioural:["Leadership and initiative","Adaptability to changing clients","Ethics and professional scepticism"],Digital:["Data analytics basics","AI tool awareness"]},qs:[["What is materiality in an audit?","The size of misstatement that could influence the decisions of users. It is set by professional judgement, often as a percentage of a benchmark such as profit."],["Describe a time you led without formal authority.","Situation, your action, and a measurable result. Show how you aligned people."],["Why PwC and not another firm?","Name one service line, something specific you read about the firm, and how your study fits."]]},
+{id:"ey",g:"four",n:"EY",m:"EY",c:"#2E2E38",t:"Assurance, tax, strategy and transactions, consulting",u:"https://www.ey.com/en_in/careers",sk:{Technical:["Assurance and financial reporting","Tax compliance and planning","Transactions and valuation basics","Excel and data handling"],Behavioural:["Teaming and collaboration","Curiosity and learning agility","Integrity"],Digital:["Power BI basics","Python or SQL basics (helpful)"]},qs:[["What is the difference between vouching and verification?","Vouching checks transactions against evidence. Verification checks that assets and liabilities exist, belong to the entity, and are fairly valued."],["What is a deferred tax asset?","Tax recoverable in future periods, arising from deductible temporary differences or unused losses."],["Tell me about a difficult team member.","Describe the behaviour, what you did to build trust, and the outcome."]]},
+{id:"kpmg",g:"four",n:"KPMG",m:"KPMG",c:"#00338D",t:"Audit, tax, advisory and risk",u:"https://kpmg.com/in/en/careers.html",sk:{Technical:["Audit process and documentation","Tax: TDS, GST and returns","Risk and internal controls","Financial analysis"],Behavioural:["Clear client communication","Integrity and objectivity","Initiative"],Digital:["Analytics and Excel dashboards","Automation awareness"]},qs:[["What are the stages of an audit?","Planning, risk assessment, control testing, substantive testing, and reporting."],["When is TDS deducted and why?","At source, to collect tax in advance on payments such as salary, rent and professional fees, at rates set by section."],["How would you explain a balance sheet to a non-finance client?","Use plain terms: what the company owns, what it owes, and what it is worth, then one example."]]},
+{id:"mck",g:"three",n:"McKinsey",m:"McK",c:"#1F4E9C",t:"Strategy and management consulting",u:"https://www.mckinsey.com/careers",sk:{Technical:["Structured problem solving (issue trees, MECE)","Quantitative reasoning and mental maths","Reading charts and data quickly","Business and market awareness"],Behavioural:["Synthesis and clear communication","Influence without authority","Drive and ownership"],Digital:["Excel for quick analysis","PowerPoint for clear slides"]},qs:[["A manufacturer's profit fell 20% this year. How would you find out why?","Split profit into revenue and costs, then price, volume, fixed and variable costs. Test the biggest change first."],["Estimate the number of tea cups sold in Bengaluru in a day.","State assumptions for population, the share who buy tea, and cups per person. Calculate aloud and sanity-check the answer."],["Tell me about a time you influenced a decision you did not own.","Show the context, your evidence, how you adapted your message, and the result."]]},
+{id:"bcg",g:"three",n:"BCG",m:"BCG",c:"#0A7F4F",t:"Strategy and management consulting, with BCG Gamma and BCG X digital teams",u:"https://careers.bcg.com",sk:{Technical:["Problem solving and case structuring","Analytical reasoning and data reading","Business judgement","Excel modelling basics"],Behavioural:["Curiosity and entrepreneurial drive","Teamwork and collaboration","Communication under pressure"],Digital:["Data analytics basics","AI and digital awareness"]},qs:[["Should a bank open a branch in a small town?","Look at demand, competition, cost, break-even time and risk. Finish with a clear yes or no, and the condition that would change it."],["Describe a project you started on your own initiative.","The problem you saw, your action, what changed, and what you learned."],["Why consulting, and why BCG?","Solving different client problems, plus something specific about BCG's work rather than prestige."]]},
+{id:"bain",g:"three",n:"Bain & Company",m:"Bain",c:"#B01E23",t:"Strategy consulting, with the Bain Capability Network in India",u:"https://www.bain.com/careers/",sk:{Technical:["Case interview structure","Data and quantitative reasoning","Commercial and market awareness","Excel for quick analysis"],Behavioural:["Client empathy","Leadership and personal impact","Self-awareness and openness to feedback"],Digital:["Online test readiness (timed, game-style tests)","Presentation tools"]},qs:[["Why is a company's market share falling while its revenue grows?","First ask whether the market is growing. Then check price, product mix, new customers and competitor share, one at a time."],["Tell me about a time you received critical feedback.","What you heard, how you responded, and the change it caused."],["What is your biggest achievement?","Pick one with a measurable result and your own decisions in it."]]},
+{id:"jpm",g:"banks",n:"JPMorgan Chase",m:"JPM",c:"#1B3F7A",t:"Global bank with large operations and technology teams in India",u:"https://careers.jpmorgan.com",sk:BANK("Operations controls and process improvement"),qs:BQ("JPMorgan Chase","Operations controls and process improvement")},
+{id:"citi",g:"banks",n:"Citi",m:"Citi",c:"#0B5CAD",t:"Global bank with operations, technology and risk teams in India",u:"https://jobs.citi.com",sk:BANK("Risk and controls framework"),qs:BQ("Citi","Risk and controls framework")},
+{id:"hsbc",g:"banks",n:"HSBC",m:"HSBC",c:"#B3121E",t:"Global bank with large service and operations presence in India",u:"https://www.hsbc.co.in/careers/",sk:BANK("Trade finance and documentary credits"),qs:BQ("HSBC","Trade finance and documentary credits")},
+{id:"sc",g:"banks",n:"Standard Chartered",m:"SC",c:"#0E6E5C",t:"Global bank focused on Asia, Africa and the Middle East, with teams in India",u:"https://www.sc.com/careers/",sk:BANK("Treasury and foreign exchange basics"),qs:BQ("Standard Chartered","Treasury and foreign exchange basics")},
+{id:"barc",g:"banks",n:"Barclays",m:"BCL",c:"#00677F",t:"Global bank with corporate, investment and operations teams in India",u:"https://home.barclays/careers/",sk:BANK("Corporate and investment banking operations"),qs:BQ("Barclays","Corporate and investment banking operations")},
+{id:"db",g:"banks",n:"Deutsche Bank",m:"DB",c:"#1E3A8A",t:"Global bank with technology and operations teams in India",u:"https://careers.db.com",sk:BANK("Corporate credit analysis"),qs:BQ("Deutsche Bank","Corporate credit analysis")},
+{id:"boa",g:"banks",n:"Bank of America",m:"BofA",c:"#8A1538",t:"Global bank with technology and operations centres in India",u:"https://careers.bankofamerica.com",sk:BANK("Service and technology operations"),qs:BQ("Bank of America","Service and technology operations")},
+{id:"gs",g:"banks",n:"Goldman Sachs",m:"GS",c:"#4A6F8A",t:"Global investment bank with engineering and operations teams in India",u:"https://www.goldmansachs.com/careers",sk:BANK("Financial modelling and markets knowledge"),qs:BQ("Goldman Sachs","Financial modelling and markets knowledge")},
+{id:"ms",g:"banks",n:"Morgan Stanley",m:"MS",c:"#2B4C7E",t:"Global bank with technology and operations teams in India",u:"https://www.morganstanley.com/people-opportunities",sk:BANK("Wealth management and financial planning"),qs:BQ("Morgan Stanley","Wealth management and financial planning")},
+{id:"bnp",g:"banks",n:"BNP Paribas",m:"BNP",c:"#00915A",t:"Global bank with operations and technology hubs in India",u:"https://group.bnpparibas/en/careers",sk:BANK("Compliance and sanctions screening"),qs:BQ("BNP Paribas","Compliance and sanctions screening")}
+];
+
+let G="four",SEL="deloitte";
+let S={};try{S=JSON.parse(localStorage.getItem("hdesk3")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("hdesk3",JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=s=>document.querySelector(s);
+const items=f=>Object.entries(f.sk).flatMap(([cat,arr])=>arr.map((t,i)=>({cat,t,k:f.id+"|"+cat+"|"+i})));
+const pct=f=>{const it=items(f);return it.length?Math.round(100*it.filter(x=>S[x.k]).length/it.length):0};
+const shown=()=>F.filter(f=>f.g===G);
+
+function slide(f){const p=pct(f);return `<article class="slide${f.id===SEL?" on":""}" data-id="${f.id}" tabindex="0" role="button" aria-pressed="${f.id===SEL}" aria-label="${esc(f.n)}">
+<div class="mono" style="--c:${f.c}">${esc(f.m)}</div>
+<h3 style="margin-top:8px">${esc(f.n)}</h3>
+<p class="mut small">${esc(f.t)}</p>
+<div class="track"><div class="fill" style="width:${p}%"></div></div>
+<p class="mut small pc">${p}% of required skills ticked</p></article>`}
+
+function detail(f){const it=items(f),dn=it.filter(x=>S[x.k]).length;
+return `<section class="card detail" aria-live="polite">
+<div class="dhead"><div class="mono xl" style="--c:${f.c}">${esc(f.m)}</div>
+<div><p class="mut small">${esc(C[f.g])}</p><h2 style="margin:2px 0 4px">${esc(f.n)}: skills it requires</h2><p class="mut">${esc(f.t)}</p></div></div>
+<div class="prog" id="dprog"><div class="track"><div class="fill" style="width:${pct(f)}%"></div></div><b>${dn} of ${it.length} ticked</b></div>
+<div class="cols">${Object.entries(f.sk).map(([cat,arr])=>`<div class="cat"><h3>${esc(cat)}</h3>${arr.map((t,i)=>{const k=f.id+"|"+cat+"|"+i;return `<label class="chk"><input type="checkbox" data-k="${esc(k)}" ${S[k]?"checked":""}><span>${esc(t)}</span></label>`}).join("")}</div>`).join("")}</div>
+<h2>Interview questions for ${esc(f.n)}</h2>
+${f.qs.map(q=>`<details><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join("")}
+<p style="margin-top:14px"><a href="${esc(f.u)}" target="_blank" rel="noopener">Official careers page</a></p>
+</section>`}
+
+function kpi(){const all=F.flatMap(items),dn=all.filter(x=>S[x.k]).length;
+$("#kfirms").textContent=F.length;$("#kskills").textContent=all.length;$("#kdone").textContent=dn;
+$("#kready").textContent=(all.length?Math.round(100*dn/all.length):0)+"%"}
+
+function draw(){
+ const list=shown();
+ if(!list.find(f=>f.id===SEL))SEL=list[0].id;
+ $("#tabs").innerHTML=Object.entries(C).map(([k,v])=>`<button role="tab" data-g="${k}" aria-pressed="${k===G}">${esc(v)}</button>`).join("");
+ $("#rail").innerHTML=list.map(slide).join("");
+ $("#rail").scrollLeft=0;
+ $("#detail").innerHTML=detail(F.find(f=>f.id===SEL));
+ ctr();kpi();
+}
+
+function refresh(){
+ shown().forEach(f=>{const el=document.querySelector('.slide[data-id="'+f.id+'"]');if(!el)return;const p=pct(f);el.querySelector(".fill").style.width=p+"%";el.querySelector(".pc").textContent=p+"% of required skills ticked"});
+ const f=F.find(x=>x.id===SEL),it=items(f),dn=it.filter(x=>S[x.k]).length,dp=$("#dprog");
+ dp.querySelector(".fill").style.width=pct(f)+"%";dp.querySelector("b").textContent=dn+" of "+it.length+" ticked";
+ kpi();
+}
+
+function ctr(){const r=$("#rail"),els=r.querySelectorAll(".slide");if(!els.length)return;
+ const w=els[0].offsetWidth+14;let i=Math.round(r.scrollLeft/w);i=Math.max(0,Math.min(els.length-1,i));
+ $("#ctr").textContent=(i+1)+" / "+els.length}
+
+function go(d){const r=$("#rail");r.scrollBy({left:d*(r.querySelector(".slide").offsetWidth+14),behavior:"smooth"})}
+
+function select(id){SEL=id;
+ document.querySelectorAll(".slide").forEach(el=>{const on=el.dataset.id===id;el.classList.toggle("on",on);el.setAttribute("aria-pressed",on)});
+ $("#detail").innerHTML=detail(F.find(f=>f.id===id));kpi()}
+
+$("#prev").onclick=()=>go(-1);
+$("#next").onclick=()=>go(1);
+const rail=$("#rail");
+rail.addEventListener("scroll",()=>{ctr()},{passive:true});
+rail.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();go(1)}if(e.key==="ArrowLeft"){e.preventDefault();go(-1)}});
+
+/* mouse drag to swipe on desktop; touch uses native swipe */
+let dn=false,moved=0,sx=0,sl=0;
+rail.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;dn=true;moved=0;sx=e.clientX;sl=rail.scrollLeft;rail.classList.add("drag")});
+window.addEventListener("pointermove",e=>{if(!dn)return;const dx=e.clientX-sx;moved=Math.abs(dx);rail.scrollLeft=sl-dx});
+window.addEventListener("pointerup",()=>{if(!dn)return;dn=false;rail.classList.remove("drag")});
+
+document.addEventListener("click",e=>{
+ if(moved>5){moved=0;return}
+ const t=e.target.closest("[data-g],.slide");
+ if(t&&t.dataset.g){G=t.dataset.g;SEL=null;draw();return}
+ if(t&&t.classList.contains("slide")){select(t.dataset.id);return}
+});
+rail.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("slide")){e.preventDefault();select(e.target.dataset.id)}});
+
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.dataset.k){S[t.dataset.k]=t.checked;save();refresh()}
+ if(t.dataset.p){S[t.dataset.p]=t.checked;save()}
+});
+document.querySelectorAll("[data-p]").forEach(el=>{el.checked=!!S[el.dataset.p]});
+
+draw();
+</script>
+
+</html>
